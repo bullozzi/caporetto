@@ -1,4 +1,3 @@
-
 const $ = id => document.getElementById(id);
 const num = n => Number(n).toLocaleString("it-IT");
 const dateIT = d => d.split("-").reverse().join("/");
@@ -381,7 +380,7 @@ async function avvia() {
     const servizi = [
         ["dati1GM.json", mostraGuerra],
         ["morti1GM.json", mostraPerdite],
-        ["cronologia_caporetto.json", mostraCaporetto]
+        ["Periodo_caporetto.json", mostraCaporetto]
     ];
 
     const risultati = await Promise.allSettled(
