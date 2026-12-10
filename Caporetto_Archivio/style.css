@@ -16,8 +16,17 @@ body {
     line-height: 1.6;
 }
 
+
 header {
-    background: linear-gradient(120deg, #241e18, #70563b);
+    background: linear-gradient(
+        rgba(36, 30, 24, 0.65),
+        rgba(36, 30, 24, 0.75)
+    ), url("img/sfondo.jpg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
     color: #fff8e9;
     padding: 80px 20px;
     text-align: center;
