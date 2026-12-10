@@ -1,516 +1,229 @@
-const $ = id => document.getElementById(id);
-const num = n => Number(n).toLocaleString("it-IT");
-const dateIT = d => d.split("-").reverse().join("/");
 
-let guerra, perdite, caporetto;
-let indice = 0;
-let timer = null;
+var guerra;
+var perdite;
+var caporetto;
 
-function caricaJSON(file) {
+var anno = document.getElementById("anno");
+var nazione = document.getElementById("nazione");
 
-    return new Promise((resolve, reject) => {
+function caricaJSON(file, funzione, destinazione) {
 
-        const xhr = new XMLHttpRequest();
+    var xhr = new XMLHttpRequest();
 
-        xhr.open("GET", file, true);
-        xhr.timeout = 8000;
+    xhr.open("GET", file, true);
 
-        xhr.onload = function() {
+    xhr.onload = function() {
 
-            if (xhr.status >= 200 && xhr.status < 300) {
+        if (xhr.status == 200) {
 
-                try {
-                    resolve(JSON.parse(xhr.responseText));
-                } catch (e) {
-                    reject(new Error(file + ": JSON non valido"));
-                }
-
-            } else {
-                reject(new Error(file + ": HTTP " + xhr.status));
+            try {
+                var dati = JSON.parse(xhr.responseText);
+                funzione(dati);
+            } catch (errore) {
+                document.getElementById(destinazione).textContent =
+                    "Errore nei dati di " + file;
             }
-        };
 
-        xhr.onerror = xhr.ontimeout = function() {
-            reject(new Error(file + ": servizio non raggiungibile"));
-        };
+        } else {
 
-        xhr.send();
-    });
+            document.getElementById(destinazione).textContent =
+                "File non trovato: " + file;
+        }
+    };
+
+    xhr.onerror = function() {
+        document.getElementById(destinazione).textContent =
+            "Errore di connessione";
+    };
+
+    xhr.send();
 }
 
-function el(tag, text, cls) {
+function mostraGuerra(dati) {
 
-    const e = document.createElement(tag);
+    guerra = dati;
 
-    if (text !== undefined)
-        e.textContent = text;
+    document.getElementById("descrizione").textContent =
+        dati.descrizione;
 
-    if (cls)
-        e.className = cls;
+    var anni = [];
 
-    return e;
-}
+    for (var i = 0; i < dati.eventi.length; i++) {
 
-function op(s, v, t) {
+        var a = dati.eventi[i].data.substring(0, 4);
 
-    const e = el("option", t);
+        if (!anni.includes(a)) {
 
-    e.value = v;
-    s.append(e);
-}
+            anni.push(a);
 
-function eventi() {
+            var opzione = document.createElement("option");
 
-    $("eventi").replaceChildren();
+            opzione.value = a;
+            opzione.textContent = a;
 
-    const lista = guerra.eventi.filter(x =>
-        $("anno").value === "tutti" ||
-        x.data.startsWith($("anno").value)
-    );
-
-    for (const e of lista) {
-
-        const r = el("article", undefined, "event");
-        const t = el("time", dateIT(e.data));
-
-        t.dateTime = e.data;
-
-        r.append(
-            t,
-            el("h3", e.titolo),
-            el("p", e.descrizione)
-        );
-
-        $("eventi").append(r);
-    }
-}
-
-function mostraGuerra(d) {
-
-    guerra = d;
-
-    $("introGuerra").textContent = d.descrizione;
-    $("anno").replaceChildren();
-
-    op($("anno"), "tutti", "Tutti gli anni");
-
-    const anni = [...new Set(
-        d.eventi.map(e => e.data.slice(0, 4))
-    )].sort();
-
-    for (const a of anni)
-        op($("anno"), a, a);
-
-    eventi();
-}
-
-function filtrate() {
-
-    return perdite.nazioni.filter(n =>
-        $("schieramento").value === "tutti" ||
-        n.schieramento === $("schieramento").value
-    );
-}
-
-function aggiornaNazioni() {
-
-    const old = $("nazione").value;
-
-    $("nazione").replaceChildren();
-
-    const lista = filtrate();
-
-    for (const n of lista)
-        op($("nazione"), n.nome, n.nome);
-
-    if (lista.some(n => n.nome === old))
-        $("nazione").value = old;
-
-    aggiornaPerdite();
-}
-
-function aggiornaPerdite() {
-
-    const lista = filtrate();
-
-    const n = lista.find(x =>
-        x.nome === $("nazione").value
-    );
-
-    $("tabella").replaceChildren();
-    $("statistiche").replaceChildren();
-    $("grafico").replaceChildren();
-
-    for (const x of lista) {
-
-        const tr = el(
-            "tr",
-            undefined,
-            x.nome === $("nazione").value ? "active" : ""
-        );
-
-        const valori = [
-            x.nome,
-            num(x.mobilitati),
-            num(x.morti),
-            num(x.feriti),
-            num(x.dispersi)
-        ];
-
-        for (const v of valori)
-            tr.append(el("td", v));
-
-        $("tabella").append(tr);
+            anno.appendChild(opzione);
+        }
     }
 
-    if (!n)
-        return;
-
-    const totale = n.morti + n.feriti + n.dispersi;
-
-    const statistiche = [
-        ["Mobilitati", n.mobilitati],
-        ["Morti", n.morti],
-        ["Feriti", n.feriti],
-        ["Perdite complessive", totale]
-    ];
-
-    for (const [label, value] of statistiche) {
-
-        const box = el("div", undefined, "stat");
-
-        box.append(
-            el("small", label),
-            el("strong", num(value))
-        );
-
-        $("statistiche").append(box);
-    }
-
-    $("grafico").append(
-        el("p", "Distribuzione delle perdite – " + n.nome)
-    );
-
-    const dati = [
-        ["Morti", n.morti],
-        ["Feriti", n.feriti],
-        ["Prigionieri / dispersi", n.dispersi]
-    ];
-
-    for (const [label, value] of dati) {
-
-        const row = el("div", undefined, "bar-row");
-        const track = el("div", undefined, "track");
-        const fill = el("div", undefined, "fill");
-
-        fill.style.width =
-            (totale ? value / totale * 100 : 0) + "%";
-
-        track.append(fill);
-
-        row.append(
-            el("span", label),
-            track,
-            el("strong", num(value))
-        );
-
-        $("grafico").append(row);
-    }
+    mostraEventi();
 }
 
-function mostraPerdite(d) {
+function mostraEventi() {
 
-    perdite = d;
+    var testo = "";
 
-    $("notaPerdite").textContent = d.nota;
-    $("schieramento").replaceChildren();
+    for (var i = 0; i < guerra.eventi.length; i++) {
 
-    op($("schieramento"), "tutti", "Tutti");
+        var e = guerra.eventi[i];
 
-    const schieramenti = [...new Set(
-        d.nazioni.map(n => n.schieramento)
-    )];
+        if (anno.value == "tutti" ||
+            e.data.substring(0, 4) == anno.value) {
 
-    for (const s of schieramenti)
-        op($("schieramento"), s, s);
-
-    aggiornaNazioni();
-
-    $("materiali").replaceChildren();
-
-    for (const m of d.materiali) {
-
-        const box = el("div", undefined, "material");
-
-        box.append(
-            el("strong", m.nome),
-            el("p", m.nota)
-        );
-
-        $("materiali").append(box);
+            testo += "<div class='evento'>";
+            testo += "<h3>" + e.data + "</h3>";
+            testo += "<strong>" + e.titolo + "</strong>";
+            testo += "<p>" + e.descrizione + "</p>";
+            testo += "</div>";
+        }
     }
 
-    const c = d.confrontoItalia;
-
-    $("confronto").textContent =
-        c.fonte + ": " +
-        num(c.mobilitati) + " mobilitati, " +
-        num(c.morti) + " morti, " +
-        num(c.feriti) + " feriti e " +
-        num(c.dispersi) + " prigionieri o dispersi. " +
-        "Le stime delle diverse fonti non vanno sommate.";
+    document.getElementById("eventi").innerHTML = testo;
 }
 
-function ferma() {
+anno.onchange = mostraEventi;
 
-    if (timer !== null)
-        clearInterval(timer);
+function mostraPerdite(dati) {
 
-    timer = null;
+    perdite = dati.nazioni;
 
-    $("play").textContent = "▶ Avvia";
-}
+    document.getElementById("nota").textContent =
+        dati.nota;
 
-function mostraFase(i) {
+    var tabella = "";
 
-    if (!caporetto || !caporetto.fasi.length)
-        return;
+    for (var i = 0; i < perdite.length; i++) {
 
-    indice = Math.max(
-        0,
-        Math.min(i, caporetto.fasi.length - 1)
-    );
+        var p = perdite[i];
 
-    const f = caporetto.fasi[indice];
+        var opzione = document.createElement("option");
 
-    $("fase").value = String(indice);
-    $("slider").value = indice;
+        opzione.value = i;
+        opzione.textContent = p.nome;
 
-    $("contatore").textContent =
-        "Fase " + (indice + 1) +
-        " di " + caporetto.fasi.length;
+        nazione.appendChild(opzione);
 
-    $("faseTitolo").textContent =
-        dateIT(f.data) + " – " + f.titolo;
-
-    $("faseTesto").textContent = f.descrizione;
-
-    const img = $("cartina");
-
-    img.classList.remove("fade");
-    img.src = f.immagine;
-    img.alt = f.titolo;
-    img.hidden = false;
-
-    void img.offsetWidth;
-
-    img.classList.add("fade");
-
-    $("prev").disabled = indice === 0;
-
-    $("next").disabled =
-        indice === caporetto.fasi.length - 1;
-}
-
-function mostraCaporetto(d) {
-
-    ferma();
-
-    caporetto = d;
-
-    $("introCap").textContent = d.introduzione;
-    $("fase").replaceChildren();
-
-    d.fasi.forEach((f, i) => {
-
-        op(
-            $("fase"),
-            String(i),
-            dateIT(f.data) + " – " + f.titolo
-        );
-    });
-
-    $("slider").max = Math.max(0, d.fasi.length - 1);
-
-    $("conseguenze").replaceChildren();
-
-    for (const c of d.conseguenze)
-        $("conseguenze").append(el("li", c));
-
-    mostraFase(0);
-}
-
-function fonti() {
-
-    const lista = new Map();
-
-    for (const d of [guerra, perdite, caporetto]) {
-
-        for (const f of d?.fonti || [])
-            lista.set(f.url, f.nome);
+        tabella += "<tr>";
+        tabella += "<td>" + p.nome + "</td>";
+        tabella += "<td>" + numero(p.mobilitati) + "</td>";
+        tabella += "<td>" + numero(p.morti) + "</td>";
+        tabella += "<td>" + numero(p.feriti) + "</td>";
+        tabella += "<td>" + numero(p.dispersi) + "</td>";
+        tabella += "</tr>";
     }
 
-    $("elencoFonti").replaceChildren();
+    document.getElementById("tabellaPerdite").innerHTML =
+        tabella;
 
-    for (const [url, nome] of lista) {
+    var materiali = "";
 
-        const li = el("li");
-        const a = el("a", nome);
+    for (var i = 0; i < dati.materiali.length; i++) {
 
-        a.href = url;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
+        var m = dati.materiali[i];
 
-        li.append(a);
-
-        $("elencoFonti").append(li);
+        materiali += "<h4>" + m.nome + "</h4>";
+        materiali += "<p>" + m.nota + "</p>";
     }
+
+    document.getElementById("materiali").innerHTML =
+        materiali;
+
+    mostraNazione();
 }
 
-async function avvia() {
-
-    ferma();
-
-    $("reload").disabled = true;
-    $("status").className = "status";
-
-    $("status").textContent =
-        "Caricamento dei tre servizi JSON...";
-
-    const servizi = [
-        ["dati1GM.json", mostraGuerra],
-        ["morti1GM.json", mostraPerdite],
-        ["Periodo_caporetto.json", mostraCaporetto]
-    ];
-
-    const risultati = await Promise.allSettled(
-
-        servizi.map(([file, mostra]) =>
-            caricaJSON(file).then(mostra)
-        )
-    );
-
-    fonti();
-
-    const err = risultati.filter(x =>
-        x.status === "rejected"
-    );
-
-    if (err.length) {
-
-        $("status").textContent =
-            (3 - err.length) + "/3 servizi caricati. " +
-            err.map(x => x.reason.message).join(" | ");
-
-        $("status").classList.add("error");
-
-    } else {
-
-        $("status").textContent =
-            "● 3/3 servizi JSON caricati correttamente";
-    }
-
-    $("reload").disabled = false;
+function numero(n) {
+    return Number(n).toLocaleString("it-IT");
 }
 
-$("anno").addEventListener("change", function() {
+function mostraNazione() {
 
-    if (guerra)
-        eventi();
-});
+    var p = perdite[nazione.value];
 
-$("schieramento").addEventListener("change", function() {
+    document.getElementById("mobilitati").textContent =
+        numero(p.mobilitati);
 
-    if (perdite)
-        aggiornaNazioni();
-});
+    document.getElementById("morti").textContent =
+        numero(p.morti);
 
-$("nazione").addEventListener("change", function() {
+    document.getElementById("feriti").textContent =
+        numero(p.feriti);
 
-    if (perdite)
-        aggiornaPerdite();
-});
+    document.getElementById("dispersi").textContent =
+        numero(p.dispersi);
+}
 
-$("fase").addEventListener("change", function() {
+nazione.onchange = mostraNazione;
 
-    ferma();
+function mostraCaporetto(dati) {
 
-    mostraFase(Number($("fase").value));
-});
+    caporetto = dati;
 
-$("slider").addEventListener("input", function() {
+    document.getElementById("introduzione").textContent =
+        dati.introduzione;
 
-    ferma();
+    var testo = "";
 
-    mostraFase(Number($("slider").value));
-});
+    for (var i = 0; i < dati.fasi.length; i++) {
 
-$("prev").addEventListener("click", function() {
+        var f = dati.fasi[i];
 
-    ferma();
-
-    mostraFase(indice - 1);
-});
-
-$("next").addEventListener("click", function() {
-
-    ferma();
-
-    mostraFase(indice + 1);
-});
-
-$("play").addEventListener("click", function() {
-
-    if (!caporetto)
-        return;
-
-    if (timer !== null) {
-
-        ferma();
-        return;
+        testo += "<div class='evento'>";
+        testo += "<h3>" + f.data + "</h3>";
+        testo += "<strong>" + f.titolo + "</strong>";
+        testo += "<p>" + f.descrizione + "</p>";
+        testo += "</div>";
     }
 
-    if (indice === caporetto.fasi.length - 1)
-        mostraFase(0);
+    document.getElementById("cronologia").innerHTML =
+        testo;
 
-    $("play").textContent = "Ⅱ Pausa";
+    var conseguenze = "";
 
-    timer = setInterval(function() {
+    for (var i = 0; i < dati.conseguenze.length; i++) {
 
-        mostraFase(indice + 1);
+        conseguenze += "<li>" +
+            dati.conseguenze[i] + "</li>";
+    }
 
-        if (indice === caporetto.fasi.length - 1)
-            ferma();
+    document.getElementById("conseguenze").innerHTML =
+        conseguenze;
+}
 
-    }, 2300);
-});
+var immagini = [
+    "img/1.jpg",
+    "img/2.jpg",
+    "img/3.jpg"
+];
 
-$("reload").addEventListener("click", avvia);
+var descrizioni = [
+    "Cartina generale dell'offensiva di Caporetto.",
+    "Cartina storica della battaglia del 24-26 ottobre 1917.",
+    "Rappresentazione geografica della zona dell'Isonzo."
+];
 
-$("test").addEventListener("submit", function(e) {
+document.getElementById("sceltaCartina").onchange =
+function() {
 
-    e.preventDefault();
+    var i = this.value;
 
-    const dati = new FormData(this);
+    document.getElementById("cartina").src =
+        immagini[i];
 
-    let punti = 0;
+    document.getElementById("descrizioneCartina").textContent =
+        descrizioni[i];
+};
 
-    if (dati.get("q1") === "1914")
-        punti++;
+caricaJSON("dati1GM.json", mostraGuerra, "descrizione");
 
-    if (dati.get("q2") === "1917")
-        punti++;
+caricaJSON("morti1GM.json", mostraPerdite, "nota");
 
-    if (dati.get("q3") === "Il ripudio della guerra di offesa")
-        punti++;
-
-    $("esito").textContent =
-        "Risposte corrette: " + punti + " / 3";
-});
-
-$("test").addEventListener("reset", function() {
-
-    $("esito").textContent = "";
-});
-
-avvia();
+caricaJSON("Periodo_caporetto.json", mostraCaporetto, "introduzione");
