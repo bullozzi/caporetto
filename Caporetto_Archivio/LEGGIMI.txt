@@ -1,0 +1,35 @@
+LA GRANDE GUERRA – CAPORETTO 1917
+
+Avvio con microservizi reali (Python 3, nessuna dipendenza):
+1. Estrai lo ZIP e apri il terminale nella cartella caporetto.
+2. Esegui: python server.py
+   Su macOS/Linux può essere necessario: python3 server.py
+3. Apri nel browser http://localhost:8000
+4. Per terminare, premi Ctrl+C nel terminale.
+
+Porte locali: 8000 gateway, 8001 contesto, 8002 perdite, 8003 cronologia.
+Ogni servizio è un processo HTTP indipendente. Il gateway inoltra le tre
+richieste XMLHttpRequest e serve HTML, CSS, JavaScript e immagini.
+
+Alternativa per XAMPP o GitHub Pages (hosting statico, senza backend):
+- Copia la cartella caporetto in htdocs, avvia Apache e visita
+  http://localhost/caporetto/.
+- Oppure pubblica i file nella root di un repository GitHub Pages.
+In questi casi i tre endpoint sono file JSON statici separati, non veri
+microservizi in esecuzione. Interfaccia e richieste XHR restano uguali.
+Non aprire index.html con doppio clic: file:// può bloccare XMLHttpRequest.
+
+File:
+index.html: struttura della pagina
+style.css: stile e layout responsive
+script.js: richieste XMLHttpRequest, aggregazione, filtri, grafici, cartine
+server.py: gateway e tre servizi Python indipendenti
+dati1GM.json: contesto generale e cronologia
+morti1GM.json: stime perdite e materiali
+cronologia_caporetto.json: fasi e percorsi delle immagini
+img/: cinque cartine schematiche JPG originali, non in scala
+
+Nota: il link assegnato non espone i tre JSON originali. I file sono
+ricostruzioni didattiche basate sulle fonti riportate nella web app. Le cifre
+riguardano otto Stati/imperi selezionati, non il totale mondiale. Le cartine
+locali non riproducono le originali; link all'articolo originale nelle fonti.

@@ -1,0 +1,106 @@
+{
+  "nota": "Stime storiche dei militari; selezione di otto Stati o imperi. I totali non rappresentano le perdite mondiali. Le fonti possono differire per criteri e periodo.",
+  "nazioni": [
+    {
+      "nome": "Italia",
+      "schieramento": "Intesa",
+      "mobilitati": 5615000,
+      "morti": 650000,
+      "feriti": 947000,
+      "dispersi": 600000
+    },
+    {
+      "nome": "Francia",
+      "schieramento": "Intesa",
+      "mobilitati": 8410000,
+      "morti": 1357800,
+      "feriti": 4266000,
+      "dispersi": 537000
+    },
+    {
+      "nome": "Impero britannico",
+      "schieramento": "Intesa",
+      "mobilitati": 8904467,
+      "morti": 908371,
+      "feriti": 2090212,
+      "dispersi": 191652
+    },
+    {
+      "nome": "Russia",
+      "schieramento": "Intesa",
+      "mobilitati": 12000000,
+      "morti": 1700000,
+      "feriti": 4950000,
+      "dispersi": 2500000
+    },
+    {
+      "nome": "Stati Uniti",
+      "schieramento": "Intesa",
+      "mobilitati": 4355000,
+      "morti": 116516,
+      "feriti": 204002,
+      "dispersi": 4500
+    },
+    {
+      "nome": "Germania",
+      "schieramento": "Imperi centrali",
+      "mobilitati": 11000000,
+      "morti": 1773700,
+      "feriti": 4216058,
+      "dispersi": 1152800
+    },
+    {
+      "nome": "Austria-Ungheria",
+      "schieramento": "Imperi centrali",
+      "mobilitati": 7800000,
+      "morti": 1200000,
+      "feriti": 3620000,
+      "dispersi": 2200000
+    },
+    {
+      "nome": "Impero ottomano",
+      "schieramento": "Imperi centrali",
+      "mobilitati": 2850000,
+      "morti": 325000,
+      "feriti": 400000,
+      "dispersi": 250000
+    }
+  ],
+  "confrontoItalia": {
+    "fonte": "Library of Congress",
+    "mobilitati": 5500000,
+    "morti": 460000,
+    "feriti": 947000,
+    "dispersi": 1393000
+  },
+  "materiali": [
+    {
+      "nome": "Bocche da fuoco",
+      "quantita": 4000,
+      "nota": "Oltre 4.000 pezzi perduti nei giorni di Caporetto, secondo Luigi Einaudi."
+    },
+    {
+      "nome": "Depositi di materiali e viveri",
+      "quantita": null,
+      "nota": "Perdite documentate, senza una cifra omogenea nella fonte Treccani."
+    }
+  ],
+  "fonti": [
+    {
+      "nome": "Britannica – stime delle perdite militari",
+      "url": "https://www.britannica.com/event/World-War-I/Killed-wounded-and-missing"
+    },
+    {
+      "nome": "Library of Congress – mobilitati e perdite",
+      "url": "https://www.loc.gov/collections/world-war-i-rotogravures/articles-and-essays/events-and-statistics/mobilized-strength-and-casualty-losses/"
+    },
+    {
+      "nome": "Luigi Einaudi – La guerra",
+      "url": "https://www.luigieinaudi.it/doc/capitolo-ii-la-guerra/"
+    },
+    {
+      "nome": "Treccani – Caporetto",
+      "url": "https://www.treccani.it/enciclopedia/battaglia-di-caporetto_(Dizionario-di-Storia)/"
+    }
+  ]
+}

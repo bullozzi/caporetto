@@ -1,0 +1,57 @@
+{
+  "titolo": "La Prima guerra mondiale",
+  "periodo": "1914–1918",
+  "descrizione": "Un conflitto internazionale che coinvolse molti Stati e trasformò profondamente la società europea. L’Italia entrò in guerra nel 1915.",
+  "eventi": [
+    {
+      "data": "1914-06-28",
+      "titolo": "Attentato di Sarajevo",
+      "descrizione": "L’assassinio dell’arciduca Francesco Ferdinando apre una crisi diplomatica."
+    },
+    {
+      "data": "1914-07-28",
+      "titolo": "Inizio del conflitto",
+      "descrizione": "L’Austria-Ungheria dichiara guerra alla Serbia."
+    },
+    {
+      "data": "1915-05-24",
+      "titolo": "Italia in guerra",
+      "descrizione": "L’Italia entra nel conflitto contro l’Austria-Ungheria."
+    },
+    {
+      "data": "1917-04-06",
+      "titolo": "Ingresso degli Stati Uniti",
+      "descrizione": "Gli Stati Uniti dichiarano guerra alla Germania."
+    },
+    {
+      "data": "1917-10-24",
+      "titolo": "Caporetto",
+      "descrizione": "Inizia la dodicesima battaglia dell’Isonzo."
+    },
+    {
+      "data": "1918-11-04",
+      "titolo": "Armistizio italiano",
+      "descrizione": "Entra in vigore l’armistizio di Villa Giusti."
+    },
+    {
+      "data": "1918-11-11",
+      "titolo": "Armistizio sul fronte occidentale",
+      "descrizione": "Cessano i combattimenti sul fronte occidentale."
+    },
+    {
+      "data": "1919-06-28",
+      "titolo": "Trattato di Versailles",
+      "descrizione": "Viene firmato il trattato di pace con la Germania."
+    }
+  ],
+  "fonti": [
+    {
+      "nome": "United States Holocaust Memorial Museum – cronologia",
+      "url": "https://encyclopedia.ushmm.org/content/it/article/world-war-i-and-its-aftermath-key-dates"
+    },
+    {
+      "nome": "Treccani – Caporetto",
+      "url": "https://www.treccani.it/enciclopedia/battaglia-di-caporetto_(Dizionario-di-Storia)/"
+    }
+  ]
+}
