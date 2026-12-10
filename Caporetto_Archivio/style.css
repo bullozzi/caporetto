@@ -17,11 +17,12 @@ body {
 }
 
 
+
 header {
-    background: linear-gradient(
-        rgba(36, 30, 24, 0.65),
-        rgba(36, 30, 24, 0.75)
-    ), url("img/ungaretti-guerra.jpg");
+    background-image: linear-gradient(
+        rgba(36, 30, 24, 0.40),
+        rgba(36, 30, 24, 0.50)
+    ), url("/caporetto/Caporetto_Archivio/img/ungaretti-guerra.jpg");
 
     background-size: cover;
     background-position: center;
