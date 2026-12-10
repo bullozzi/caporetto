@@ -1,4 +1,3 @@
-
 var guerra;
 var perdite;
 var caporetto;
@@ -7,15 +6,12 @@ var anno = document.getElementById("anno");
 var nazione = document.getElementById("nazione");
 
 function caricaJSON(file, funzione, destinazione) {
-
     var xhr = new XMLHttpRequest();
 
     xhr.open("GET", file, true);
 
     xhr.onload = function() {
-
         if (xhr.status == 200) {
-
             try {
                 var dati = JSON.parse(xhr.responseText);
                 funzione(dati);
@@ -23,9 +19,7 @@ function caricaJSON(file, funzione, destinazione) {
                 document.getElementById(destinazione).textContent =
                     "Errore nei dati di " + file;
             }
-
         } else {
-
             document.getElementById(destinazione).textContent =
                 "File non trovato: " + file;
         }
@@ -40,7 +34,6 @@ function caricaJSON(file, funzione, destinazione) {
 }
 
 function mostraGuerra(dati) {
-
     guerra = dati;
 
     document.getElementById("descrizione").textContent =
@@ -49,18 +42,21 @@ function mostraGuerra(dati) {
     var anni = [];
 
     for (var i = 0; i < dati.eventi.length; i++) {
-
         var a = dati.eventi[i].data.substring(0, 4);
+        var presente = false;
 
-        if (!anni.includes(a)) {
+        for (var j = 0; j < anni.length; j++) {
+            if (anni[j] == a) {
+                presente = true;
+            }
+        }
 
+        if (presente == false) {
             anni.push(a);
 
             var opzione = document.createElement("option");
-
             opzione.value = a;
             opzione.textContent = a;
-
             anno.appendChild(opzione);
         }
     }
@@ -69,16 +65,13 @@ function mostraGuerra(dati) {
 }
 
 function mostraEventi() {
-
     var testo = "";
 
     for (var i = 0; i < guerra.eventi.length; i++) {
-
         var e = guerra.eventi[i];
 
         if (anno.value == "tutti" ||
             e.data.substring(0, 4) == anno.value) {
-
             testo += "<div class='evento'>";
             testo += "<h3>" + e.data + "</h3>";
             testo += "<strong>" + e.titolo + "</strong>";
@@ -93,7 +86,6 @@ function mostraEventi() {
 anno.onchange = mostraEventi;
 
 function mostraPerdite(dati) {
-
     perdite = dati.nazioni;
 
     document.getElementById("nota").textContent =
@@ -102,14 +94,11 @@ function mostraPerdite(dati) {
     var tabella = "";
 
     for (var i = 0; i < perdite.length; i++) {
-
         var p = perdite[i];
-
         var opzione = document.createElement("option");
 
         opzione.value = i;
         opzione.textContent = p.nome;
-
         nazione.appendChild(opzione);
 
         tabella += "<tr>";
@@ -127,7 +116,6 @@ function mostraPerdite(dati) {
     var materiali = "";
 
     for (var i = 0; i < dati.materiali.length; i++) {
-
         var m = dati.materiali[i];
 
         materiali += "<h4>" + m.nome + "</h4>";
@@ -141,11 +129,16 @@ function mostraPerdite(dati) {
 }
 
 function numero(n) {
-    return Number(n).toLocaleString("it-IT");
+    var testo = String(n);
+
+    for (var i = testo.length - 3; i > 0; i = i - 3) {
+        testo = testo.substring(0, i) + "." + testo.substring(i);
+    }
+
+    return testo;
 }
 
 function mostraNazione() {
-
     var p = perdite[nazione.value];
 
     document.getElementById("mobilitati").textContent =
@@ -164,7 +157,6 @@ function mostraNazione() {
 nazione.onchange = mostraNazione;
 
 function mostraCaporetto(dati) {
-
     caporetto = dati;
 
     document.getElementById("introduzione").textContent =
@@ -173,7 +165,6 @@ function mostraCaporetto(dati) {
     var testo = "";
 
     for (var i = 0; i < dati.fasi.length; i++) {
-
         var f = dati.fasi[i];
 
         testo += "<div class='evento'>";
@@ -189,7 +180,6 @@ function mostraCaporetto(dati) {
     var conseguenze = "";
 
     for (var i = 0; i < dati.conseguenze.length; i++) {
-
         conseguenze += "<li>" +
             dati.conseguenze[i] + "</li>";
     }
@@ -210,20 +200,15 @@ var descrizioni = [
     "Rappresentazione geografica della zona dell'Isonzo."
 ];
 
-document.getElementById("sceltaCartina").onchange =
-function() {
-
+document.getElementById("sceltaCartina").onchange = function() {
     var i = this.value;
 
-    document.getElementById("cartina").src =
-        immagini[i];
+    document.getElementById("cartina").src = immagini[i];
 
     document.getElementById("descrizioneCartina").textContent =
         descrizioni[i];
 };
 
 caricaJSON("dati1GM.json", mostraGuerra, "descrizione");
-
 caricaJSON("morti1GM.json", mostraPerdite, "nota");
-
-caricaJSON("cronologia_caporetto.json", mostraCaporetto, "introduzione");
+caricaJSON("Periodo_caporetto.json", mostraCaporetto, "introduzione");
