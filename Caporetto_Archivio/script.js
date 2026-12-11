@@ -211,4 +211,4 @@ document.getElementById("sceltaCartina").onchange = function() {
 
 caricaJSON("dati1GM.json", mostraGuerra, "descrizione");
 caricaJSON("morti1GM.json", mostraPerdite, "nota");
-caricaJSON("Periodo_caporetto.json", mostraCaporetto, "introduzione");
+caricaJSON("cronologia_caporetto.json", mostraCaporetto, "introduzione");
